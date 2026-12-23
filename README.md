@@ -267,6 +267,16 @@ export const Consumer = () => {
 ```
 So just use it as one global service provider. 
 
+## AI agent skill
+
+This repo has an [agent skill](https://agentskills.io) that teaches coding agents how to use the package: [`skills/react-services-locator`](skills/react-services-locator/SKILL.md). Install it with the [GitHub CLI](https://cli.github.com) (v2.90.0 or later):
+
+```bash
+gh skill install ChenPeleg/react-services-locator react-services-locator
+```
+
+Or copy the folder into your project's `.claude/skills/` (Claude Code) or `.agents/skills/` directory.
+
 ## Inspiration
 
 This library was inspired by the [Angular service locator](https://angular.io/guide/dependency-injection-providers) and the [React hooks](https://reactjs.org/docs/hooks-intro.html) API.

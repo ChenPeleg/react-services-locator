@@ -20,7 +20,8 @@
   },
   "files": [
     "src/**/*",
-    "dist/**/*"
+    "dist/**/*",
+    "skills/**/*"
   ],
   "keywords": [
     "react",
