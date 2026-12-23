@@ -1,6 +1,5 @@
 import { defineConfig } from 'vite';
 import dts from 'vite-plugin-dts';
-import { peerDependencies } from './package.json';
 
 export default defineConfig({
     build: {
@@ -11,7 +10,8 @@ export default defineConfig({
             formats: ['es'],
         },
         rollupOptions: {
-            external: [...Object.keys(peerDependencies)],
+            // Also matches subpaths such as react/jsx-runtime, which must come from the app's own React
+            external: /^react(-dom)?(\/|$)/,
         },
         sourcemap: true,
         emptyOutDir: true,
