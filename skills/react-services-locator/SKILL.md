@@ -16,7 +16,7 @@ First check how the project has it: as an npm dependency, or as a copy of the `s
 npm install react-services-locator
 ```
 
-**React 18 only.** The published 1.0.1 build crashes on import with React 19. On React 19, copy the files in [`src`](https://github.com/ChenPeleg/react-services-locator/tree/main/src) into the project instead of installing.
+Works with React 18 and 19. React 19 and Vitest need version 1.0.2 or later.
 
 ## Write a service
 
@@ -53,7 +53,7 @@ export class ProfileService extends AbstractBaseService {
 }
 ```
 
-- The property is `servicesResolver`. Some README examples say `servicesProvider`, which is `undefined`.
+- The property is `servicesResolver`, not `servicesProvider`.
 - Do not call `getService` in a constructor. Services are created in list order, so it fails for any service listed later.
 
 ## Register the services
@@ -82,7 +82,7 @@ export const App = () => (
 
 An inline `services={[...]}` is a new array on every render, so each time the component holding it re-renders, every service is created again and loses its state.
 
-The component is `ServicesProvider`; `ServiceLocatorProvider`, which appears in the README, is not exported. Use one provider for the whole app: a nested one hides the services of the outer one.
+Use one provider for the whole app: a nested one hides the services of the outer one.
 
 ## Use it in components
 
@@ -111,18 +111,11 @@ const services = [{ provide: DataService, useClass: MockDataService }, ProfileSe
 render(<ServicesProvider services={services}><Profile /></ServicesProvider>);
 ```
 
-In Vitest, the npm package fails with `Failed to resolve entry for package "react-services-locator"`, because its `package.json` has only a `module` field. Add this to the Vitest config:
-
-```typescript
-resolve: { mainFields: ['module', 'main'] }
-```
-
 ## Errors
 
 | Message | Cause |
 | --- | --- |
 | `[ServicesResolver] Service X does not exist` | `X` is not in the list, is registered under another `provide` value, is hidden by a nested provider, or was requested in a constructor before it was created |
 | `getService is not a function` | The component is not inside a `ServicesProvider` |
-| `Cannot read properties of undefined (reading 'ReactCurrentDispatcher')` or `'ReactCurrentOwner'` | React 19 with the npm package; copy the source instead |
-
-The package logs a stray `true` to the console for each service listed as a plain class. It is harmless.
+| `Cannot read properties of undefined (reading 'ReactCurrentDispatcher')` or `'ReactCurrentOwner'` | React 19 with version 1.0.1 or older; upgrade the package |
+| `Failed to resolve entry for package "react-services-locator"` | Vitest with version 1.0.1 or older; upgrade the package |
