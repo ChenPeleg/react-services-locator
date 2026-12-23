@@ -59,20 +59,23 @@ export class DataService extends AbstractBaseService {
 Note that the class should extend the `AbstractBaseService` class and have a constructor that receives the `ServicesResolver` as an argument.
 
 
-#### Add the `ServiceLocatorProvider`
+#### Add the `ServicesProvider`
 
-Add the `ServiceLocatorProvider` to the root of your application:
+Add the `ServicesProvider` to the root of your application:
 
 ```tsx
 import React from 'react';
 
-import { ServiceLocatorProvider } from 'react-services-locator';
+import { ServicesProvider } from 'react-services-locator';
 
 <ServicesProvider
     services={[DataService]}>
     <Consumer />
 </ServicesProvider>
 ```
+
+> [!IMPORTANT]
+> In a component that can re-render, define the `services` array outside of it. A new array on each render creates all the services again.
 
 #### Use the useService hook
 
@@ -111,15 +114,15 @@ export class ProfileDataService extends AbstractBaseService {
     }
 
     async getProphileData() {
-      // use this servicesProvider.getService to get other services  
-      const dataService =  this.servicesProvider.getService(DataService)
+      // use this.servicesResolver.getService to get other services  
+      const dataService =  this.servicesResolver.getService(DataService)
       dataService.getData('https://getmydata.com/prohile');
     }
 }
 ```
 
-Notice the `AbstractBaseService` class has a `servicesProvider` property that you can use to get other services. 
-This property is injected by the `ServiceLocatorProvider`, and has only one method: `getService`.
+Notice the `AbstractBaseService` class has a `servicesResolver` property that you can use to get other services. 
+This property is injected by the `ServicesProvider`, and has only one method: `getService`.
 
 As you can see, the `ProfileDataService` depends on the `DataService` service.
 This is not classic Dependency Injection, but it's close enough:
@@ -129,7 +132,7 @@ The main difference is that it's lazy-loaded, so you don't have to worry about t
 > This also means you can't use get Other services **inside the service class constructor**. Because the services are not yet registered.
 
 
-Add the `ProfileDataService` to the `ServiceLocatorProvider`:
+Add the `ProfileDataService` to the `ServicesProvider`:
 
 ```tsx
 import React from 'react';
@@ -168,7 +171,7 @@ export const Consumer = () => {
 
 ### Advanced usage - useClass (mainly for testing)
 
-You can use the `ServiceLocatorProvider` to provide a different service implementation for testing purposes:
+You can use the `ServicesProvider` to provide a different service implementation for testing purposes:
 
 ```tsx
 import React from 'react';
@@ -204,7 +207,7 @@ import { ServicesProvider } from 'react-services-locator';
 export class HttpService extends AbstractBaseService {
     constructor(provider: ServicesResolver, baseUrl: string) {
         super(provider);
-        this.baseUrl = url;
+        this.baseUrl = baseUrl;
     } 
 }
 
@@ -232,7 +235,7 @@ import { AbstractBaseService  } from 'react-services-locator'
 export class ProfileDataService extends AbstractBaseService {
     constructor(provider: ServicesResolver) {
         super(provider);
-        const dataService =  this.servicesProvider.getService(DataService); 
+        const dataService =  this.servicesResolver.getService(DataService); 
         // ❌ error: Service DataService does not exist 
     }
 }
